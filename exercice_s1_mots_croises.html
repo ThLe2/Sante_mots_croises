@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mots croisés — Le langage de la santé</title>
+<style>
+:root{--prune:#8C1E70;--pruneD:#5E1349;--pruneC:#F4E6EE;--gris:#3C3C3C;--grisM:#8A7A85;
+      --filet:#E8DCE5;--fond:#FAF6F8;--vert:#1B7A4B;--rouge:#B3261E;--or:#C9A961;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--gris);
+     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;line-height:1.5}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px 48px}
+header{background:var(--pruneD);color:#fff;padding:22px 16px 20px;margin-bottom:22px}
+header .in{max-width:1080px;margin:0 auto}
+.marque{font-size:11px;letter-spacing:.12em;color:#E8C9DF;font-weight:700;margin-bottom:6px}
+h1{margin:0 0 6px;font-size:25px;font-weight:700}
+header p{margin:0;color:#EBD6E4;font-size:14px}
+.card{background:#fff;border:1px solid var(--filet);border-radius:10px;padding:20px;margin-bottom:20px}
+.card h2{margin:0 0 4px;font-size:17px;color:var(--pruneD)}
+.card .sub{margin:0 0 16px;color:var(--grisM);font-size:13.5px}
+.consigne{background:var(--pruneC);border-left:4px solid var(--prune);padding:12px 14px;
+          border-radius:0 6px 6px 0;font-size:14px;margin-bottom:18px}
+.zone{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.gridbox{overflow-x:auto;padding-bottom:6px;flex:0 0 auto}
+table.grille{border-collapse:collapse}
+table.grille td{width:30px;height:30px;padding:0;border:none;position:relative}
+td.vide{background:transparent}
+td.case{border:1px solid #C9B7C3;background:#fff}
+td.case.marq{background:#FCF4DC;border-color:var(--or)}
+td.case input{width:100%;height:100%;border:0;background:transparent;text-align:center;
+   font-size:15px;font-weight:700;color:var(--pruneD);text-transform:uppercase;padding:0;
+   font-family:inherit;outline:none}
+td.case input:focus{background:var(--pruneC)}
+td.case.actif{background:#F7EDF3}
+td.case.marq.actif{background:#FAEDD0}
+td.case .num{position:absolute;top:0;left:2px;font-size:8.5px;color:var(--grisM);line-height:1;pointer-events:none}
+td.case.ok input{color:var(--vert)}
+td.case.ko input{color:var(--rouge);text-decoration:line-through}
+td.case.ko .corr{position:absolute;bottom:-1px;right:2px;font-size:9px;color:var(--vert);font-weight:700;line-height:1}
+.defs{flex:1 1 300px;min-width:280px;display:flex;gap:22px;flex-wrap:wrap}
+.defs section{flex:1 1 240px}
+.defs h3{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--prune);
+         margin:0 0 8px;border-bottom:1px solid var(--filet);padding-bottom:5px}
+.defs ol{list-style:none;margin:0;padding:0;font-size:13.2px}
+.defs li{padding:3px 5px;border-radius:4px;cursor:pointer;display:flex;gap:7px}
+.defs li:hover{background:var(--pruneC)}
+.defs li.actif{background:var(--pruneC)}
+.defs li.trouve{color:var(--vert)}
+.defs li.rate{color:var(--rouge)}
+.defs li b{color:var(--pruneD);min-width:18px;text-align:right;flex:0 0 auto}
+.defs li.trouve b{color:var(--vert)} .defs li.rate b{color:var(--rouge)}
+.btn{border:0;border-radius:7px;padding:11px 20px;font-size:14.5px;font-weight:600;
+     cursor:pointer;font-family:inherit}
+.btn-p{background:var(--prune);color:#fff}
+.btn-p:disabled{background:#C9AABE;cursor:default}
+.btn-g{background:#fff;color:var(--prune);border:1px solid var(--prune)}
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px;
+     border-top:1px solid var(--filet);padding-top:16px}
+.fige{color:var(--grisM);font-size:12.5px;font-style:italic}
+.msg{margin-top:12px;padding:11px 14px;border-radius:7px;font-size:14px;display:none}
+.msg.err{background:#FCEDEC;color:var(--rouge);border-left:4px solid var(--rouge);display:block}
+.msg.ok{background:#EAF5EF;color:var(--vert);border-left:4px solid var(--vert);display:block}
+#a2{opacity:.45;pointer-events:none}
+#a2.on{opacity:1;pointer-events:auto}
+.lettres{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0 16px}
+.lettres span{width:38px;height:44px;border:1.5px solid var(--or);background:#FCF4DC;
+   border-radius:6px;display:flex;align-items:center;justify-content:center;
+   font-size:19px;font-weight:700;color:var(--pruneD)}
+#motCache{font-size:17px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+   padding:11px 14px;border:1.5px solid var(--filet);border-radius:7px;width:230px;
+   font-family:inherit;color:var(--pruneD)}
+#motCache:focus{outline:none;border-color:var(--prune)}
+.score{background:var(--pruneD);color:#fff;border-radius:10px;padding:20px;text-align:center;display:none}
+.score.on{display:block}
+.score .n{font-size:34px;font-weight:700}
+.score p{margin:6px 0 0;color:#EBD6E4;font-size:14px}
+footer{text-align:center;color:var(--grisM);font-size:11px;padding:20px 16px 30px}
+@media print{.btn,.bar{display:none}}
+</style></head><body>
+
+<header><div class="in">
+<div class="marque">TMK PERFORMANCES</div>
+<h1>Parlez-vous le langage de la santé&nbsp;?</h1>
+<p>Séquence 1 — Les fondamentaux de la santé · Exercice d'entraînement</p>
+</div></header>
+
+<div class="wrap">
+
+<div class="card">
+  <h2>Atelier 1 — La grille</h2>
+  <p class="sub">22 mots à retrouver · 22 points</p>
+  <div class="consigne">À l'aide du lexique que vous venez de lire, et surtout de vos notes,
+  retrouvez les mots correspondant aux définitions. Cliquez sur une définition pour vous placer
+  dans la grille, ou directement sur une case. Toutes les cases doivent être remplies avant de valider.</div>
+
+  <div class="zone">
+    <div class="gridbox"><table class="grille" id="grille"></table></div>
+    <div class="defs">
+      <section><h3>Horizontalement</h3><ol id="defH"></ol></section>
+      <section><h3>Verticalement</h3><ol id="defV"></ol></section>
+    </div>
+  </div>
+
+  <div class="bar">
+    <button class="btn btn-p" id="btn1" onclick="validerGrille()">Valider la grille</button>
+    <span class="fige" id="fige1"></span>
+  </div>
+  <div class="msg" id="msg1"></div>
+</div>
+
+<div class="card" id="a2">
+  <h2>Atelier 2 — Le mot à reconstituer</h2>
+  <p class="sub">3 points</p>
+  <div class="consigne">Les cases dorées de la grille contiennent les lettres d'un même mot,
+  dans le désordre. <b>Engagement de modération tarifaire signé par un médecin de secteur 2.</b></div>
+  <div class="lettres" id="lettres"></div>
+  <input id="motCache" maxlength="12" placeholder="?????" autocomplete="off">
+  <div class="bar">
+    <button class="btn btn-p" id="btn2" onclick="validerMot()">Valider le mot</button>
+    <span class="fige" id="fige2"></span>
+  </div>
+  <div class="msg" id="msg2"></div>
+</div>
+
+<div class="score" id="score">
+  <div class="n" id="scoreN">—</div>
+  <p id="scoreT"></p>
+</div>
+
+<div class="bar" style="border:0;justify-content:center">
+  <button class="btn btn-g" onclick="rejouer()">Refaire l'exercice</button>
+</div>
+
+<footer>TMK Performances - N° Siret&nbsp;: 49841924100027 - Code NAF&nbsp;: 8559A</footer>
+</div>
+
+<script>
+const D = {"H": 20, "W": 21, "cases": [{"r": 0, "c": 0, "l": "P", "n": 1, "m": 2}, {"r": 1, "c": 0, "l": "A", "n": 2, "m": 0}, {"r": 1, "c": 1, "l": "U", "n": 0, "m": 0}, {"r": 1, "c": 2, "l": "T", "n": 0, "m": 0}, {"r": 1, "c": 3, "l": "O", "n": 0, "m": 1}, {"r": 1, "c": 4, "l": "R", "n": 0, "m": 0}, {"r": 1, "c": 5, "l": "I", "n": 0, "m": 0}, {"r": 1, "c": 6, "l": "T", "n": 0, "m": 0}, {"r": 1, "c": 7, "l": "E", "n": 0, "m": 0}, {"r": 2, "c": 0, "l": "R", "n": 0, "m": 0}, {"r": 2, "c": 10, "l": "T", "n": 3, "m": 3}, {"r": 3, "c": 0, "l": "C", "n": 0, "m": 0}, {"r": 3, "c": 3, "l": "S", "n": 4, "m": 0}, {"r": 3, "c": 10, "l": "I", "n": 0, "m": 0}, {"r": 3, "c": 15, "l": "P", "n": 5, "m": 0}, {"r": 4, "c": 0, "l": "O", "n": 0, "m": 0}, {"r": 4, "c": 3, "l": "M", "n": 6, "m": 0}, {"r": 4, "c": 4, "l": "O", "n": 0, "m": 0}, {"r": 4, "c": 5, "l": "D", "n": 7, "m": 0}, {"r": 4, "c": 6, "l": "E", "n": 0, "m": 0}, {"r": 4, "c": 7, "l": "R", "n": 0, "m": 0}, {"r": 4, "c": 8, "l": "A", "n": 8, "m": 0}, {"r": 4, "c": 9, "l": "T", "n": 0, "m": 0}, {"r": 4, "c": 10, "l": "E", "n": 0, "m": 0}, {"r": 4, "c": 11, "l": "U", "n": 0, "m": 0}, {"r": 4, "c": 12, "l": "R", "n": 0, "m": 0}, {"r": 4, "c": 15, "l": "A", "n": 0, "m": 4}, {"r": 4, "c": 18, "l": "T", "n": 9, "m": 0}, {"r": 4, "c": 20, "l": "F", "n": 10, "m": 0}, {"r": 5, "c": 0, "l": "U", "n": 0, "m": 0}, {"r": 5, "c": 3, "l": "R", "n": 0, "m": 0}, {"r": 5, "c": 5, "l": "E", "n": 0, "m": 0}, {"r": 5, "c": 8, "l": "C", "n": 0, "m": 0}, {"r": 5, "c": 10, "l": "R", "n": 0, "m": 0}, {"r": 5, "c": 15, "l": "N", "n": 0, "m": 0}, {"r": 5, "c": 18, "l": "R", "n": 0, "m": 0}, {"r": 5, "c": 20, "l": "R", "n": 0, "m": 0}, {"r": 6, "c": 0, "l": "R", "n": 0, "m": 0}, {"r": 6, "c": 5, "l": "P", "n": 0, "m": 0}, {"r": 6, "c": 8, "l": "T", "n": 0, "m": 0}, {"r": 6, "c": 10, "l": "S", "n": 0, "m": 0}, {"r": 6, "c": 15, "l": "I", "n": 0, "m": 0}, {"r": 6, "c": 18, "l": "A", "n": 0, "m": 0}, {"r": 6, "c": 20, "l": "A", "n": 0, "m": 0}, {"r": 7, "c": 0, "l": "S", "n": 11, "m": 0}, {"r": 7, "c": 1, "l": "O", "n": 0, "m": 0}, {"r": 7, "c": 2, "l": "L", "n": 0, "m": 0}, {"r": 7, "c": 3, "l": "I", "n": 0, "m": 0}, {"r": 7, "c": 4, "l": "D", "n": 0, "m": 0}, {"r": 7, "c": 5, "l": "A", "n": 0, "m": 0}, {"r": 7, "c": 6, "l": "I", "n": 0, "m": 0}, {"r": 7, "c": 7, "l": "R", "n": 12, "m": 0}, {"r": 7, "c": 8, "l": "E", "n": 0, "m": 0}, {"r": 7, "c": 11, "l": "C", "n": 13, "m": 0}, {"r": 7, "c": 12, "l": "O", "n": 0, "m": 0}, {"r": 7, "c": 13, "l": "N", "n": 0, "m": 0}, {"r": 7, "c": 14, "l": "V", "n": 0, "m": 0}, {"r": 7, "c": 15, "l": "E", "n": 0, "m": 0}, {"r": 7, "c": 16, "l": "N", "n": 0, "m": 0}, {"r": 7, "c": 17, "l": "T", "n": 0, "m": 0}, {"r": 7, "c": 18, "l": "I", "n": 0, "m": 0}, {"r": 7, "c": 19, "l": "O", "n": 0, "m": 0}, {"r": 7, "c": 20, "l": "N", "n": 0, "m": 0}, {"r": 8, "c": 5, "l": "S", "n": 0, "m": 0}, {"r": 8, "c": 7, "l": "E", "n": 0, "m": 0}, {"r": 8, "c": 9, "l": "J", "n": 14, "m": 0}, {"r": 8, "c": 11, "l": "O", "n": 0, "m": 0}, {"r": 8, "c": 15, "l": "R", "n": 0, "m": 0}, {"r": 8, "c": 18, "l": "T", "n": 0, "m": 0}, {"r": 8, "c": 20, "l": "C", "n": 0, "m": 0}, {"r": 9, "c": 3, "l": "F", "n": 15, "m": 0}, {"r": 9, "c": 5, "l": "S", "n": 0, "m": 0}, {"r": 9, "c": 7, "l": "S", "n": 0, "m": 0}, {"r": 9, "c": 9, "l": "O", "n": 0, "m": 0}, {"r": 9, "c": 11, "l": "R", "n": 0, "m": 0}, {"r": 9, "c": 14, "l": "G", "n": 16, "m": 0}, {"r": 9, "c": 18, "l": "A", "n": 0, "m": 0}, {"r": 9, "c": 20, "l": "H", "n": 0, "m": 0}, {"r": 10, "c": 3, "l": "O", "n": 0, "m": 0}, {"r": 10, "c": 5, "l": "E", "n": 0, "m": 0}, {"r": 10, "c": 7, "l": "P", "n": 0, "m": 0}, {"r": 10, "c": 9, "l": "U", "n": 0, "m": 0}, {"r": 10, "c": 11, "l": "R", "n": 0, "m": 0}, {"r": 10, "c": 14, "l": "Y", "n": 0, "m": 0}, {"r": 10, "c": 18, "l": "N", "n": 0, "m": 0}, {"r": 10, "c": 20, "l": "I", "n": 0, "m": 0}, {"r": 11, "c": 3, "l": "R", "n": 17, "m": 0}, {"r": 11, "c": 4, "l": "E", "n": 0, "m": 0}, {"r": 11, "c": 5, "l": "M", "n": 0, "m": 0}, {"r": 11, "c": 6, "l": "B", "n": 0, "m": 0}, {"r": 11, "c": 7, "l": "O", "n": 0, "m": 0}, {"r": 11, "c": 8, "l": "U", "n": 0, "m": 0}, {"r": 11, "c": 9, "l": "R", "n": 0, "m": 0}, {"r": 11, "c": 10, "l": "S", "n": 0, "m": 0}, {"r": 11, "c": 11, "l": "E", "n": 0, "m": 0}, {"r": 11, "c": 12, "l": "M", "n": 0, "m": 5}, {"r": 11, "c": 13, "l": "E", "n": 0, "m": 0}, {"r": 11, "c": 14, "l": "N", "n": 0, "m": 0}, {"r": 11, "c": 15, "l": "T", "n": 0, "m": 0}, {"r": 11, "c": 18, "l": "T", "n": 0, "m": 0}, {"r": 11, "c": 20, "l": "S", "n": 0, "m": 0}, {"r": 12, "c": 3, "l": "F", "n": 0, "m": 0}, {"r": 12, "c": 5, "l": "E", "n": 0, "m": 0}, {"r": 12, "c": 7, "l": "N", "n": 0, "m": 0}, {"r": 12, "c": 9, "l": "N", "n": 0, "m": 0}, {"r": 12, "c": 11, "l": "S", "n": 0, "m": 0}, {"r": 12, "c": 14, "l": "E", "n": 0, "m": 0}, {"r": 12, "c": 20, "l": "E", "n": 0, "m": 0}, {"r": 13, "c": 3, "l": "A", "n": 0, "m": 0}, {"r": 13, "c": 5, "l": "N", "n": 0, "m": 0}, {"r": 13, "c": 7, "l": "S", "n": 0, "m": 0}, {"r": 13, "c": 9, "l": "A", "n": 0, "m": 0}, {"r": 13, "c": 11, "l": "P", "n": 0, "m": 0}, {"r": 13, "c": 14, "l": "C", "n": 0, "m": 0}, {"r": 14, "c": 3, "l": "I", "n": 0, "m": 0}, {"r": 14, "c": 5, "l": "T", "n": 0, "m": 0}, {"r": 14, "c": 7, "l": "A", "n": 0, "m": 0}, {"r": 14, "c": 9, "l": "L", "n": 0, "m": 0}, {"r": 14, "c": 11, "l": "O", "n": 18, "m": 0}, {"r": 14, "c": 12, "l": "P", "n": 0, "m": 0}, {"r": 14, "c": 13, "l": "P", "n": 0, "m": 0}, {"r": 14, "c": 14, "l": "O", "n": 0, "m": 0}, {"r": 14, "c": 15, "l": "S", "n": 0, "m": 0}, {"r": 14, "c": 16, "l": "A", "n": 0, "m": 0}, {"r": 14, "c": 17, "l": "B", "n": 0, "m": 0}, {"r": 14, "c": 18, "l": "L", "n": 0, "m": 0}, {"r": 14, "c": 19, "l": "E", "n": 0, "m": 0}, {"r": 15, "c": 3, "l": "T", "n": 0, "m": 0}, {"r": 15, "c": 7, "l": "B", "n": 0, "m": 0}, {"r": 15, "c": 9, "l": "I", "n": 0, "m": 0}, {"r": 15, "c": 11, "l": "N", "n": 0, "m": 0}, {"r": 15, "c": 14, "l": "L", "n": 0, "m": 0}, {"r": 16, "c": 3, "l": "A", "n": 0, "m": 0}, {"r": 16, "c": 7, "l": "L", "n": 0, "m": 0}, {"r": 16, "c": 9, "l": "E", "n": 0, "m": 0}, {"r": 16, "c": 11, "l": "D", "n": 19, "m": 0}, {"r": 16, "c": 12, "l": "E", "n": 0, "m": 0}, {"r": 16, "c": 13, "l": "C", "n": 0, "m": 0}, {"r": 16, "c": 14, "l": "O", "n": 0, "m": 0}, {"r": 16, "c": 15, "l": "M", "n": 0, "m": 0}, {"r": 16, "c": 16, "l": "P", "n": 0, "m": 0}, {"r": 16, "c": 17, "l": "T", "n": 0, "m": 0}, {"r": 16, "c": 18, "l": "E", "n": 0, "m": 0}, {"r": 17, "c": 0, "l": "D", "n": 20, "m": 0}, {"r": 17, "c": 1, "l": "E", "n": 0, "m": 0}, {"r": 17, "c": 2, "l": "V", "n": 0, "m": 0}, {"r": 17, "c": 3, "l": "I", "n": 0, "m": 0}, {"r": 17, "c": 4, "l": "S", "n": 0, "m": 0}, {"r": 17, "c": 7, "l": "E", "n": 0, "m": 0}, {"r": 17, "c": 9, "l": "R", "n": 0, "m": 0}, {"r": 17, "c": 11, "l": "A", "n": 0, "m": 0}, {"r": 17, "c": 14, "l": "G", "n": 0, "m": 0}, {"r": 18, "c": 3, "l": "R", "n": 0, "m": 0}, {"r": 18, "c": 11, "l": "N", "n": 0, "m": 0}, {"r": 18, "c": 14, "l": "U", "n": 0, "m": 0}, {"r": 19, "c": 2, "l": "G", "n": 21, "m": 0}, {"r": 19, "c": 3, "l": "E", "n": 0, "m": 0}, {"r": 19, "c": 4, "l": "N", "n": 0, "m": 0}, {"r": 19, "c": 5, "l": "E", "n": 0, "m": 0}, {"r": 19, "c": 6, "l": "R", "n": 0, "m": 0}, {"r": 19, "c": 7, "l": "A", "n": 0, "m": 0}, {"r": 19, "c": 8, "l": "L", "n": 0, "m": 0}, {"r": 19, "c": 9, "l": "I", "n": 0, "m": 0}, {"r": 19, "c": 10, "l": "S", "n": 0, "m": 0}, {"r": 19, "c": 11, "l": "T", "n": 0, "m": 0}, {"r": 19, "c": 12, "l": "E", "n": 0, "m": 0}, {"r": 19, "c": 14, "l": "E", "n": 0, "m": 0}], "horiz": [{"n": 2, "mot": "AUTORITE", "def": "Barème sévère", "r": 1, "c": 0, "h": true}, {"n": 6, "mot": "MODERATEUR", "def": "Prix du ticket à la charge de l'assuré", "r": 4, "c": 3, "h": true}, {"n": 11, "mot": "SOLIDAIRE", "def": "Convention qui ne tient pas compte de l'état de l'assuré", "r": 7, "c": 0, "h": true}, {"n": 13, "mot": "CONVENTION", "def": "Prix retenu par la Sécurité sociale en secteur 1", "r": 7, "c": 11, "h": true}, {"n": 17, "mot": "REMBOURSEMENT", "def": "C'est la base !", "r": 11, "c": 3, "h": true}, {"n": 18, "mot": "OPPOSABLE", "def": "Se dit des honoraires que le médecin s'est engagé à ne pas dépasser", "r": 14, "c": 11, "h": true}, {"n": 19, "mot": "DECOMPTE", "def": "Le relevé à demander au client qui conteste un remboursement", "r": 16, "c": 11, "h": true}, {"n": 20, "mot": "DEVIS", "def": "Il doit comporter une offre sans reste à charge", "r": 17, "c": 0, "h": true}, {"n": 21, "mot": "GENERALISTE", "def": "Omnipraticien", "r": 19, "c": 2, "h": true}], "vert": [{"n": 1, "mot": "PARCOURS", "def": "Il doit être respecté pour bénéficier d'un remboursement normal", "r": 0, "c": 0, "h": false}, {"n": 3, "mot": "TIERS", "def": "Payant, il dispense d'avancer les frais", "r": 2, "c": 10, "h": false}, {"n": 4, "mot": "SMR", "def": "De majeur à insuffisant, il commande le remboursement du médicament", "r": 3, "c": 3, "h": false}, {"n": 5, "mot": "PANIER", "def": "Il est à tarifs libres, à tarifs maîtrisés, ou sans reste à charge", "r": 3, "c": 15, "h": false}, {"n": 7, "mot": "DEPASSEMENT", "def": "Au-dessus de la limite", "r": 4, "c": 5, "h": false}, {"n": 8, "mot": "ACTE", "def": "Il est paramédical lorsqu'il subit la franchise", "r": 4, "c": 8, "h": false}, {"n": 9, "mot": "TRAITANT", "def": "Médecin déclaré, pivot du parcours de soins", "r": 4, "c": 18, "h": false}, {"n": 10, "mot": "FRANCHISE", "def": "Elle est retenue sur les médicaments, les actes paramédicaux et les transports", "r": 4, "c": 20, "h": false}, {"n": 12, "mot": "RESPONSABLE", "def": "Contrat qui encourage le respect du parcours de soins coordonnés", "r": 7, "c": 7, "h": false}, {"n": 13, "mot": "CORRESPONDANT", "def": "Spécialiste vers lequel l'assuré est orienté par son médecin traitant", "r": 7, "c": 11, "h": false}, {"n": 14, "mot": "JOURNALIER", "def": "Forfait dû pour chaque journée passée à l'hôpital", "r": 8, "c": 9, "h": false}, {"n": 15, "mot": "FORFAITAIRE", "def": "Participation retenue sur chaque consultation, quel qu'en soit le prix", "r": 9, "c": 3, "h": false}, {"n": 16, "mot": "GYNECOLOGUE", "def": "Profession en accès direct", "r": 9, "c": 14, "h": false}], "cache": "OPTAM", "lettres": "POTAM"};
+const cellMap = {};
+let dir = 'h', motActif = null, etat = {a1:false, a2:false, pts1:0, pts2:0};
+
+/* ---------- copier-coller bloqué ---------- */
+['copy','cut','paste','contextmenu','dragstart'].forEach(e =>
+  document.addEventListener(e, ev => ev.preventDefault()));
+
+/* ---------- construction de la grille ---------- */
+function build(){
+  const G = {};
+  D.cases.forEach(c => G[c.r+'_'+c.c] = c);
+  let html = '';
+  for(let r=0;r<D.H;r++){
+    html += '<tr>';
+    for(let c=0;c<D.W;c++){
+      const k = r+'_'+c, cc = G[k];
+      if(!cc){ html += '<td class="vide"></td>'; continue; }
+      html += '<td class="case'+(cc.m?' marq':'')+'" id="td'+k+'">'
+            + (cc.n?'<span class="num">'+cc.n+'</span>':'')
+            + '<input maxlength="1" data-r="'+r+'" data-c="'+c+'" id="in'+k+'">'
+            + '</td>';
+    }
+    html += '</tr>';
+  }
+  document.getElementById('grille').innerHTML = html;
+  D.cases.forEach(c => cellMap[c.r+'_'+c.c] = c);
+
+  document.querySelectorAll('#grille input').forEach(inp => {
+    inp.addEventListener('input', e => {
+      const v = e.target.value.toUpperCase().replace(/[^A-Z]/g,'');
+      e.target.value = v;
+      if(v) avancer(+e.target.dataset.r, +e.target.dataset.c, 1);
+    });
+    inp.addEventListener('keydown', e => {
+      const r=+e.target.dataset.r, c=+e.target.dataset.c;
+      if(e.key==='ArrowRight'){dir='h';focus(r,c+1);e.preventDefault();}
+      if(e.key==='ArrowLeft') {dir='h';focus(r,c-1);e.preventDefault();}
+      if(e.key==='ArrowDown') {dir='v';focus(r+1,c);e.preventDefault();}
+      if(e.key==='ArrowUp')   {dir='v';focus(r-1,c);e.preventDefault();}
+      if(e.key==='Backspace' && !e.target.value){ avancer(r,c,-1); e.preventDefault(); }
+    });
+    inp.addEventListener('focus', e => surligner(+e.target.dataset.r, +e.target.dataset.c));
+  });
+
+  const li = (m,t) => '<li id="def'+t+m.n+'" onclick="allerA('+m.r+','+m.c+",'"+t+"')\">"
+     + '<b>'+m.n+'.</b><span>'+m.def+'</span></li>';
+  document.getElementById('defH').innerHTML = D.horiz.map(m=>li(m,'h')).join('');
+  document.getElementById('defV').innerHTML = D.vert.map(m=>li(m,'v')).join('');
+
+  document.getElementById('lettres').innerHTML =
+    D.lettres.split('').map(l=>'<span>'+l+'</span>').join('');
+}
+
+function focus(r,c){ const el=document.getElementById('in'+r+'_'+c); if(el) el.focus(); }
+function avancer(r,c,p){ dir==='h' ? focus(r,c+p) : focus(r+p,c); }
+function allerA(r,c,t){ dir = t; focus(r,c); }
+
+function surligner(r,c){
+  document.querySelectorAll('td.case.actif').forEach(td=>td.classList.remove('actif'));
+  document.querySelectorAll('.defs li.actif').forEach(li=>li.classList.remove('actif'));
+  const liste = dir==='h' ? D.horiz : D.vert;
+  const m = liste.find(m => dir==='h'
+      ? (m.r===r && c>=m.c && c<m.c+m.mot.length)
+      : (m.c===c && r>=m.r && r<m.r+m.mot.length));
+  if(!m) return;
+  motActif = m;
+  for(let i=0;i<m.mot.length;i++){
+    const td = document.getElementById('td'+(m.h?m.r:m.r+i)+'_'+(m.h?m.c+i:m.c));
+    if(td) td.classList.add('actif');
+  }
+  const li = document.getElementById('def'+(m.h?'h':'v')+m.n);
+  if(li) li.classList.add('actif');
+}
+
+/* ---------- validation de la grille ---------- */
+function validerGrille(){
+  if(etat.a1) return;                       // garde : atelier déjà validé
+  const vides = D.cases.filter(c => !document.getElementById('in'+c.r+'_'+c.c).value);
+  if(vides.length){                          // complétude AVANT toute correction
+    const m = document.getElementById('msg1');
+    m.className = 'msg err';
+    m.textContent = vides.length===1
+      ? 'Il reste une case vide. Complétez la grille avant de valider.'
+      : 'Il reste ' + vides.length + ' cases vides. Complétez la grille avant de valider.';
+    return;
+  }
+  etat.a1 = true;
+  let bons = 0;
+  [...D.horiz, ...D.vert].forEach(m => {
+    let ok = true;
+    for(let i=0;i<m.mot.length;i++){
+      const r = m.h?m.r:m.r+i, c = m.h?m.c+i:m.c;
+      if(document.getElementById('in'+r+'_'+c).value !== m.mot[i]) ok = false;
+    }
+    if(ok) bons++;
+    const li = document.getElementById('def'+(m.h?'h':'v')+m.n);
+    if(li) li.classList.add(ok?'trouve':'rate');
+  });
+  D.cases.forEach(c => {
+    const inp = document.getElementById('in'+c.r+'_'+c.c);
+    const td  = document.getElementById('td'+c.r+'_'+c.c);
+    if(inp.value === c.l) td.classList.add('ok');
+    else { td.classList.add('ko'); td.insertAdjacentHTML('beforeend','<span class="corr">'+c.l+'</span>'); }
+    inp.disabled = true;
+  });
+  etat.pts1 = bons;
+  const b = document.getElementById('btn1');
+  b.disabled = true; b.textContent = 'Atelier validé';
+  document.getElementById('fige1').textContent = 'Réponses figées';
+  const m = document.getElementById('msg1');
+  m.className = 'msg ' + (bons===22?'ok':'err');
+  m.textContent = bons + ' mot' + (bons>1?'s':'') + ' sur 22. Les lettres attendues apparaissent en vert sous les cases erronées.';
+  document.getElementById('a2').classList.add('on');
+  document.getElementById('motCache').focus();
+}
+
+/* ---------- validation du mot à reconstituer ---------- */
+function validerMot(){
+  if(etat.a2) return;
+  const v = document.getElementById('motCache').value.toUpperCase().replace(/[^A-Z]/g,'');
+  if(!v){ const m=document.getElementById('msg2'); m.className='msg err';
+          m.textContent='Saisissez un mot avant de valider.'; return; }
+  etat.a2 = true;
+  const ok = (v === D.cache);
+  etat.pts2 = ok ? 3 : 0;
+  const inp = document.getElementById('motCache');
+  inp.disabled = true; inp.value = v;
+  inp.style.color = ok ? '#1B7A4B' : '#B3261E';
+  const b = document.getElementById('btn2');
+  b.disabled = true; b.textContent = 'Atelier validé';
+  document.getElementById('fige2').textContent = 'Réponse figée';
+  const m = document.getElementById('msg2');
+  m.className = 'msg ' + (ok?'ok':'err');
+  m.innerHTML = ok
+    ? 'Exact. L\'option pratique tarifaire maîtrisée engage le médecin de secteur 2 à limiter ses dépassements.'
+    : 'Le mot attendu était <b>' + D.cache + '</b> — l\'option pratique tarifaire maîtrisée.';
+  bilan();
+}
+
+function bilan(){
+  const t = etat.pts1 + etat.pts2;
+  document.getElementById('scoreN').textContent = t + ' / 25';
+  document.getElementById('scoreT').textContent = t >= 20
+    ? 'Le vocabulaire est en place. Vous pouvez passer à la séquence suivante.'
+    : 'Reprenez le lexique sur les mots manqués avant de poursuivre.';
+  document.getElementById('score').classList.add('on');
+  const sc = document.getElementById('score');
+  if(sc.scrollIntoView) sc.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+function rejouer(){
+  etat = {a1:false, a2:false, pts1:0, pts2:0};
+  document.querySelectorAll('#grille input').forEach(i=>{i.value='';i.disabled=false;});
+  document.querySelectorAll('td.case').forEach(td=>{
+    td.classList.remove('ok','ko','actif');
+    const c = td.querySelector('.corr'); if(c) c.remove();
+  });
+  document.querySelectorAll('.defs li').forEach(li=>li.classList.remove('trouve','rate','actif'));
+  ['msg1','msg2'].forEach(id=>{const m=document.getElementById(id);m.className='msg';m.textContent='';});
+  const b1=document.getElementById('btn1'); b1.disabled=false; b1.textContent='Valider la grille';
+  const b2=document.getElementById('btn2'); b2.disabled=false; b2.textContent='Valider le mot';
+  document.getElementById('fige1').textContent='';
+  document.getElementById('fige2').textContent='';
+  const mc=document.getElementById('motCache'); mc.value=''; mc.disabled=false; mc.style.color='';
+  document.getElementById('a2').classList.remove('on');
+  document.getElementById('score').classList.remove('on');
+  if(window.scrollTo) window.scrollTo({top:0,behavior:'smooth'});
+}
+
+build();
+</script>
+</body></html>
