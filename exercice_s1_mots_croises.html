@@ -21,21 +21,23 @@ header p{margin:0;color:#EBD6E4;font-size:14px}
           border-radius:0 6px 6px 0;font-size:14px;margin-bottom:18px}
 .zone{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
 .gridbox{overflow-x:auto;padding-bottom:6px;flex:0 0 auto}
-table.grille{border-collapse:collapse}
-table.grille td{width:30px;height:30px;padding:0;border:none;position:relative}
-td.vide{background:transparent}
-td.case{border:1px solid #C9B7C3;background:#fff}
-td.case.marq{background:#FCF4DC;border-color:var(--or)}
-td.case input{width:100%;height:100%;border:0;background:transparent;text-align:center;
+table.grille{border-collapse:separate;border-spacing:0;table-layout:fixed}
+table.grille td{width:30px;min-width:30px;height:30px;padding:0;position:relative;
+   border:1px solid transparent;background:transparent}
+table.grille td.case{border-color:#9E8896;background:#fff}
+table.grille td.case.marq{background:#FCF4DC;border-color:#C9A961}
+table.grille td.case.actif{background:#F7EDF3}
+table.grille td.case.marq.actif{background:#FAEDD0}
+table.grille td.case input{width:100%;height:100%;border:0;background:transparent;text-align:center;
    font-size:15px;font-weight:700;color:var(--pruneD);text-transform:uppercase;padding:0;
-   font-family:inherit;outline:none}
-td.case input:focus{background:var(--pruneC)}
-td.case.actif{background:#F7EDF3}
-td.case.marq.actif{background:#FAEDD0}
-td.case .num{position:absolute;top:0;left:2px;font-size:8.5px;color:var(--grisM);line-height:1;pointer-events:none}
-td.case.ok input{color:var(--vert)}
-td.case.ko input{color:var(--rouge);text-decoration:line-through}
-td.case.ko .corr{position:absolute;bottom:-1px;right:2px;font-size:9px;color:var(--vert);font-weight:700;line-height:1}
+   font-family:inherit;outline:none;display:block}
+table.grille td.case input:focus{background:var(--pruneC)}
+table.grille td.case .num{position:absolute;top:0;left:2px;font-size:8.5px;color:var(--grisM);
+   line-height:1;pointer-events:none;z-index:2}
+table.grille td.case.ok input{color:var(--vert)}
+table.grille td.case.ko input{color:var(--rouge);text-decoration:line-through}
+table.grille td.case .corr{position:absolute;bottom:-1px;right:2px;font-size:9px;color:var(--vert);
+   font-weight:700;line-height:1;z-index:2}
 .defs{flex:1 1 300px;min-width:280px;display:flex;gap:22px;flex-wrap:wrap}
 .defs section{flex:1 1 240px}
 .defs h3{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--prune);
